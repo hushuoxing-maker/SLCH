@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>形色几何 · 高级矢量插画海报提示词生成器 - 古月AI智能体</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft YaHei",sans-serif;}
+body{
+  background: linear-gradient(135deg,#a1c4fd,#c2e9fb,#fbc2eb,#a6c1ee);
+  background-size: 400% 400%;
+  animation: gradientBG 20s ease infinite;
+  min-height:100vh;
+  color:#fff;
+  padding:60px;
+}
+@keyframes gradientBG{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+.container{max-width:1200px;margin:auto;}
+h1{text-align:center;font-size:34px;margin-bottom:40px;font-weight:700;text-shadow:2px 2px 6px rgba(0,0,0,0.4);}
+.card{
+  background:rgba(0,0,0,0.5);
+  backdrop-filter:blur(15px);
+  padding:30px;
+  border-radius:24px;
+  border: 2px solid;
+  border-image: linear-gradient(135deg,#a1c4fd,#c2e9fb,#fbc2eb) 1;
+  box-shadow:0 12px 28px rgba(0,0,0,0.5);
+  margin-bottom:30px;
+}
+label{font-size:14px;opacity:0.85;color:#fff;}
+input{
+  width:100%;
+  padding:14px;
+  margin-top:8px;
+  margin-bottom:18px;
+  background:rgba(0,0,0,0.35);
+  border:1px solid #a1c4fd;
+  border-radius:12px;
+  color:white;
+  font-size:16px;
+}
+button{
+  padding:14px 20px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-size:16px;
+  font-weight:600;
+  background: linear-gradient(135deg,#a1c4fd,#c2e9fb);
+  color:#000;
+  box-shadow:0 5px 15px rgba(0,0,0,0.5);
+  transition:0.3s;
+}
+button:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,0.6);}
+.generate{width:100%;margin-top:10px;}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;}
+.promptCard{
+  background:rgba(0,0,0,0.65);
+  border-radius:20px;
+  border-left:5px solid #c2e9fb;
+  border-top:5px solid #a1c4fd;
+  padding:24px;
+  line-height:1.7;
+  position:relative;
+  box-shadow:0 10px 22px rgba(0,0,0,0.55);
+}
+.promptTitle{font-size:18px;font-weight:700;margin-bottom:10px;color:#c2e9fb;text-shadow:1px 1px 2px #000;}
+.promptText{white-space:pre-wrap;font-size:14px;opacity:0.95;color:#fff;}
+.copyBtn{
+  margin-top:16px;
+  background:linear-gradient(135deg,#a1c4fd,#c2e9fb);
+  padding:10px 18px;
+  border-radius:10px;
+  color:#000;
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+  transition:0.3s;
+}
+.copyBtn.copied{background:rgba(100,100,100,0.8);color:#fff;transform:scale(1.05);}
+.copyBtn:hover{transform:translateY(-2px);}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>形色几何 · 高级矢量插画海报提示词生成器 - 古月AI智能体</h1>
+
+<div class="card">
+<label>海报主题 / 产品名称</label>
+<input id="title" placeholder="例如：几何童趣插画">
+<label>海报副标题</label>
+<input id="subtitle" placeholder="例如：矢量插画系列">
+<label>海报类型</label>
+<input id="type" placeholder="例如：儿童内容 / 商业活动 / 潮流文创">
+<button class="generate" onclick="generate()">生成20组提示词</button>
+</div>
+
+<div id="results" class="results"></div>
+</div>
+
+<script>
+function rand(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+let assistTexts=[
+  "New","Hot","限量","新品上市","独家发布","推荐款","热销中","原创设计","限时活动","精选"
+];
+
+let visualElements=[
+  "几何图形组合（圆、方、三角、多边形）","人物矢量简化","动物矢量图形","物体抽象符号（箭头、星星、波点）",
+  "场景色块化呈现","2.5D 等轴视图","图形穿插叠压","蒙德里安式分割","孟菲斯风格装饰元素"
+];
+
+let layoutStyles=[
+  "主标题几何感字体，副标题小色块标签点缀，辅助文字随机分布",
+  "主标题现代无衬线体，副标题线条引导，辅助文字小标签装饰",
+  "主标题图形化字体，副标题色块分区，辅助文字点状装饰",
+  "主标题字体描边，副标题小标签，辅助文字穿插图形",
+  "主标题粗体字体，副标题简约线条，辅助文字色块装饰",
+  "主标题扁平化字体，副标题小色块标签，辅助文字线性标注",
+  "主标题几何字体变形，副标题小标签，辅助文字与图形叠压",
+  "主标题2.5D 字体效果，副标题小标签，辅助文字网格点缀"
+];
+
+function generate(){
+  let title=document.getElementById("title").value.trim();
+  let subtitle=document.getElementById("subtitle").value.trim();
+  let type=document.getElementById("type").value.trim();
+  if(!title){alert("请输入海报主题 / 产品名称");return;}
+  let container=document.getElementById("results");
+  container.innerHTML="";
+  
+  for(let i=1;i<=20;i++){
+    let assistList=[];
+    let assistCount=Math.floor(Math.random()*3)+1; // 每组1~3个辅助文字
+    for(let j=0;j<assistCount;j++){assistList.push(rand(assistTexts));}
+    
+    let visual=rand(visualElements);
+    let layout=rand(layoutStyles);
+    
+    let text=`主标题：${title}
+副标题：${subtitle || "矢量插画系列"}
+海报类型：${type || "矢量插画风格"}
+辅助文字：${assistList.join("，")}
+核心视觉元素：${visual}
+文字布局：${layout}
+风格：矢量插画风格，图形纯粹、线条精准、色彩明快、高度概括、硬边描边或无边皆可、几何构成感强、2.5D 等轴或纯平视图、孟菲斯装饰或极简构成，整体充满现代设计感与矢量美学。`;
+    
+    let card=document.createElement("div");
+    card.className="promptCard";
+    card.innerHTML=`
+      <div class="promptTitle">提示词 #${i}</div>
+      <div class="promptText">${text}</div>
+      <button class="copyBtn">复制提示词</button>
+    `;
+    let btn=card.querySelector("button");
+    btn.onclick=function(){
+      navigator.clipboard.writeText(text);
+      btn.innerText="已复制";
+      btn.classList.add("copied");
+      setTimeout(()=>{
+        btn.innerText="复制提示词";
+        btn.classList.remove("copied");
+      },3000);
+    };
+    container.appendChild(card);
+  }
+}
+</script>
+</body>
+</html>
